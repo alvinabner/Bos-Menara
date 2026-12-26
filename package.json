@@ -1,0 +1,17 @@
+{
+  "name": "bos-menara",
+  "version": "2.0.0",
+  "description": "Game web Bos Menara (150 lantai, ruko lebar 12, parkir bertingkat, Google Login, UID teman & MySQL)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "google-auth-library": "^9.14.1",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.11.3"
+  }
+}

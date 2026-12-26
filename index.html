@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bos Menara — Bangun Menara 150 Lantai</title>
+  <link rel="stylesheet" href="styles.css?v=2.0" />
+</head>
+<body>
+  <div id="app">
+    <!-- Fullscreen Animated Tower Canvas -->
+    <div id="canvas-wrap">
+      <canvas id="game-canvas"></canvas>
+    </div>
+
+    <!-- Top HUD Bar -->
+    <header id="hud-top" class="glass-bar">
+      <div class="hud-group hud-brand" id="btn-brand-profile" title="Klik untuk melihat Akun &amp; UID">
+        <span class="brand-icon">🏢</span>
+        <div class="brand-text">
+          <h1 id="hud-tower-name">Bos Menara</h1>
+          <span id="hud-uid" class="zone-label">UID: —</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-metrics">
+        <div class="metric-pill metric-cash" title="Total Kas Perusahaan">
+          <span class="metric-icon">💰</span>
+          <div>
+            <div id="hud-cash" class="metric-val">Rp 12.000</div>
+            <div id="hud-income" class="metric-sub">+Rp 0 /dtk</div>
+          </div>
+        </div>
+
+        <div class="metric-pill metric-happy" title="Tingkat Kepuasan Pengunjung">
+          <span id="hud-happy-emoji" class="metric-icon">😊</span>
+          <div>
+            <div class="metric-val"><span id="hud-happy">78</span>%</div>
+            <div class="mini-bar"><div id="hud-happy-bar" class="mini-bar-fill" style="width:78%"></div></div>
+          </div>
+        </div>
+
+        <div class="metric-pill metric-floors" title="Progres Lantai &amp; Lebar Menara">
+          <span class="metric-icon">🏗️</span>
+          <div>
+            <div class="metric-val"><span id="hud-floor">1</span> / 150</div>
+            <div id="hud-visitors" class="metric-sub">4 ruko/lt · 0 org</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-controls">
+        <button id="btn-friends" class="ctrl-btn ctrl-social" title="Teman &amp; Tambah UID">👥</button>
+        <button id="btn-account" class="ctrl-btn ctrl-social" title="Login Google &amp; Profil">👤</button>
+        <button id="btn-speed" class="ctrl-btn" title="Ubah Kecepatan Simulasi">1x</button>
+        <button id="btn-day" class="ctrl-btn" title="Mode Siang/Malam">☀️</button>
+        <button id="btn-sound" class="ctrl-btn" title="Suara On/Off">🔊</button>
+        <button id="btn-stats" class="ctrl-btn" title="Statistik &amp; Pencapaian">📊</button>
+      </div>
+    </header>
+
+    <!-- Right Floor Navigation Rail -->
+    <aside id="floor-rail" class="glass-panel">
+      <button id="btn-top-floor" class="rail-btn" title="Ke Lantai Paling Atas">⬆️</button>
+      <div class="rail-slider-wrap">
+        <span id="rail-max-lbl" class="rail-lbl">1</span>
+        <input id="floor-slider" type="range" min="1" max="1" value="1" orient="vertical" aria-label="Pilih Lantai" />
+        <span class="rail-lbl">1</span>
+      </div>
+      <button id="btn-ground-floor" class="rail-btn" title="Ke Lantai 1">⬇️</button>
+      <div class="rail-divider"></div>
+      <button id="btn-zoom-in" class="rail-btn" title="Perbesar">＋</button>
+      <button id="btn-zoom-out" class="rail-btn" title="Perkecil">－</button>
+    </aside>
+
+    <!-- Bottom Action Dock -->
+    <footer id="hud-bottom">
+      <div class="dock glass-bar">
+        <button id="btn-unlock-floor" class="dock-btn dock-primary">
+          <span class="dock-emoji">🏗️</span>
+          <span class="dock-text">
+            <strong id="unlock-floor-title">Buka Lantai 2</strong>
+            <small id="unlock-floor-cost">Rp 4.800</small>
+          </span>
+        </button>
+
+        <button id="btn-upgrade-width" class="dock-btn">
+          <span class="dock-emoji">↔️</span>
+          <span class="dock-text">
+            <strong id="dock-width-title">Lebar 4/12</strong>
+            <small id="dock-width-sub">Tambah +4 ruko</small>
+          </span>
+        </button>
+
+        <button id="btn-open-parking" class="dock-btn">
+          <span class="dock-emoji">🅿️</span>
+          <span class="dock-text">
+            <strong>Parkir <span id="dock-park-lv">4×1</span></strong>
+            <small id="dock-park-sub">0/4 mobil</small>
+          </span>
+          <span id="parking-badge" class="notif-badge hidden">!</span>
+        </button>
+
+        <button id="btn-open-transit" class="dock-btn">
+          <span class="dock-emoji">🛗</span>
+          <span class="dock-text">
+            <strong>Lift &amp; Esk</strong>
+            <small id="dock-transit-sub">Lv.1 · 0 lift</small>
+          </span>
+        </button>
+      </div>
+      <div id="hint-strip" class="hint-strip">
+        Klik <b>ruko kosong</b> untuk isi stand · Tiap <b>4 ruko</b> +1 tangga · Klik <b>Parkir</b> untuk lebarkan &amp; buat bertingkat!
+      </div>
+    </footer>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- General Modal Overlay -->
+    <div id="modal-backdrop" class="modal-backdrop hidden">
+      <div id="modal-card" class="modal-card" role="dialog" aria-modal="true">
+        <div class="modal-header">
+          <div>
+            <h2 id="modal-title">Judul</h2>
+            <p id="modal-subtitle" class="modal-subtitle"></p>
+          </div>
+          <button id="modal-close" class="modal-close" aria-label="Tutup">✕</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Onboarding Overlay: Nama Menara Pertama Kali Masuk -->
+    <div id="onboarding-overlay" class="modal-backdrop hidden">
+      <div class="victory-card onboarding-card">
+        <div class="victory-crown">🏢</div>
+        <h2>Selamat Datang di Bos Menara!</h2>
+        <p id="onboard-desc">Pertama kali masuk — beri nama menara impianmu. Kamu akan mendapat <strong>UID unik</strong> untuk di-add teman!</p>
+        <div id="onboard-uid-chip" class="uid-chip">UID: BM-XXXXXX</div>
+        <form id="onboarding-form" style="margin-top:12px">
+          <input id="input-tower-name" class="text-input" type="text" minlength="3" maxlength="32" placeholder="Contoh: Menara Sultan Alvin" required />
+          <button type="submit" class="action-btn action-emerald" style="margin-top:10px;padding:12px">🚀 Mulai Bangun Menara</button>
+        </form>
+        <p id="onboard-error" class="form-error hidden"></p>
+      </div>
+    </div>
+
+    <!-- Victory Overlay (Floor 150) -->
+    <div id="victory-overlay" class="modal-backdrop hidden">
+      <div class="victory-card">
+        <div class="victory-crown">👑</div>
+        <h2>SELAMAT, BOS MENARA!</h2>
+        <p>Kamu berhasil membangun menara impian hingga <strong>Lantai 150</strong> yang menembus awan!</p>
+        <div id="victory-stats" class="victory-stats"></div>
+        <button id="btn-victory-close" class="action-btn action-gold">Lanjutkan Bermain</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts in clean dependency order -->
+  <script src="js/data.js?v=2.0"></script>
+  <script src="js/audio.js?v=2.0"></script>
+  <script src="js/auth.js?v=2.0"></script>
+  <script src="js/simulation.js?v=2.0"></script>
+  <script src="js/renderer.js?v=2.0"></script>
+  <script src="js/ui.js?v=2.0"></script>
+  <script src="js/main.js?v=2.0"></script>
+</body>
+</html>
